@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navaneeth — Cybersecurity Specialist</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0000;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  #cursor {
+    position: fixed; width: 20px; height: 20px;
+    border: 2px solid #ff0000; border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.1s, border-color 0.2s;
+    box-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+    transform: translate(-50%, -50%);
+  }
+  #cursor-dot {
+    position: fixed; width: 6px; height: 6px;
+    background: #ff0000; border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  body:active #cursor {
+    animation: cursorSlash 0.3s ease;
+  }
+  @keyframes cursorSlash {
+    0%   { transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+    50%  { transform: translate(-50%,-50%) scale(2.5) rotate(-45deg); box-shadow: 0 0 30px #ff0000, -20px 20px 40px #ff0000; }
+    100% { transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+  }
+
+  #bg-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+
+  #panda-warrior {
+    position: fixed; right: -10px; bottom: 0;
+    width: 340px; height: 500px;
+    z-index: 2; pointer-events: none;
+    animation: pandaBreath 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255,0,0,0.5));
+  }
+  @keyframes pandaBreath {
+    0%,100% { transform: translateY(0px) scale(1); }
+    50%      { transform: translateY(-8px) scale(1.01); }
+  }
+
+  .scan-line {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #ff0000, transparent);
+    z-index: 1; animation: scan 4s linear infinite; opacity: 0.5;
+  }
+  @keyframes scan { 0% { top: 0; } 100% { top: 100vh; } }
+
+  .container {
+    position: relative; z-index: 3;
+    max-width: 900px; margin: 0 auto;
+    padding: 0 30px 60px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex;
+    flex-direction: column; justify-content: center;
+    padding-top: 80px; position: relative;
+  }
+  .hero-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; color: #ff0000;
+    letter-spacing: 6px; text-transform: uppercase;
+    margin-bottom: 16px; animation: flicker 2s infinite;
+  }
+  @keyframes flicker {
+    0%,95%,100% { opacity: 1; }
+    96% { opacity: 0.3; }
+    97% { opacity: 1; }
+    98% { opacity: 0.1; }
+  }
+  .hero-name {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 900; line-height: 1; color: #fff;
+    letter-spacing: -2px;
+    animation: nameGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes nameGlow {
+    from { text-shadow: 0 0 20px rgba(255,0,0,0.4), 0 0 40px rgba(255,0,0,0.2); }
+    to   { text-shadow: 0 0 40px rgba(255,0,0,0.8), 0 0 80px rgba(255,0,0,0.4), 0 0 120px rgba(255,0,0,0.2); }
+  }
+  .hero-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(16px, 3vw, 24px);
+    font-weight: 300; color: #cc0000;
+    letter-spacing: 4px; text-transform: uppercase;
+    margin-top: 12px; margin-bottom: 32px;
+  }
+  .hero-desc {
+    font-size: 16px; color: #aaa;
+    max-width: 420px; line-height: 1.7;
+    border-left: 3px solid #ff0000; padding-left: 16px;
+  }
+  .stats-bar {
+    display: flex; gap: 40px; flex-wrap: wrap; margin-top: 48px;
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 36px; font-weight: 900; color: #ff0000; line-height: 1;
+    text-shadow: 0 0 20px rgba(255,0,0,0.5);
+  }
+  .stat-label {
+    font-size: 11px; color: #555;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .hero-btns { display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; letter-spacing: 3px;
+    padding: 14px 32px; background: #ff0000;
+    color: #fff; border: none; cursor: none;
+    text-transform: uppercase; position: relative;
+    overflow: hidden; transition: all 0.3s;
+    clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  }
+  .btn-primary::before {
+    content: ''; position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: rgba(255,255,255,0.2); transition: left 0.3s;
+  }
+  .btn-primary:hover::before { left: 100%; }
+  .btn-primary:hover {
+    box-shadow: 0 0 30px rgba(255,0,0,0.8), 0 0 60px rgba(255,0,0,0.4);
+    transform: scale(1.05);
+  }
+  .btn-primary:active { transform: scale(0.97) rotate(-1deg); }
+
+  .btn-ghost {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; letter-spacing: 3px;
+    padding: 13px 32px; background: transparent;
+    color: #ff0000; border: 1px solid #ff0000;
+    cursor: none; text-transform: uppercase; transition: all 0.3s;
+    clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  }
+  .btn-ghost:hover {
+    background: rgba(255,0,0,0.1);
+    box-shadow: 0 0 20px rgba(255,0,0,0.4); transform: scale(1.05);
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: 'Orbitron', monospace; font-size: 9px;
+    color: #ff0000; letter-spacing: 3px;
+    animation: bob 2s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(6px); }
+  }
+  .scroll-hint::after { content: '▼'; font-size: 14px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, rgba(10,0,0,0.95) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(255,0,0,0.2);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px; font-weight: 900; color: #fff; letter-spacing: 2px;
+  }
+  .nav-logo span { color: #ff0000; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px; color: #888; letter-spacing: 2px;
+    text-decoration: none; text-transform: uppercase;
+    transition: color 0.3s; cursor: none; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute;
+    bottom: -4px; left: 0; width: 0; height: 1px;
+    background: #ff0000; transition: width 0.3s;
+  }
+  .nav-links a:hover { color: #ff0000; }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* SECTIONS */
+  section { padding: 80px 0; border-top: 1px solid rgba(255,0,0,0.1); }
+  .section-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px; color: #ff0000;
+    letter-spacing: 6px; text-transform: uppercase;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before {
+    content: ''; display: block; width: 30px; height: 1px; background: #ff0000;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700; color: #fff; margin-bottom: 48px; line-height: 1.1;
+  }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .about-text { font-size: 15px; color: #888; line-height: 1.9; }
+  .about-text p + p { margin-top: 16px; }
+  .highlight { color: #ff0000; font-weight: 600; }
+  .edu-card {
+    border: 1px solid rgba(255,0,0,0.25); padding: 24px;
+    background: rgba(10,0,0,0.4); position: relative; overflow: hidden;
+  }
+  .edu-card::after {
+    content: ''; position: absolute; bottom: 0; right: 0;
+    width: 60px; height: 60px; background: rgba(255,0,0,0.05);
+    clip-path: polygon(100% 0,100% 100%,0 100%);
+  }
+  .edu-card + .edu-card { margin-top: 16px; }
+  .edu-year {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px; color: #ff0000; letter-spacing: 3px; margin-bottom: 8px;
+  }
+  .edu-degree {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px;
+  }
+  .edu-school { font-size: 13px; color: #666; letter-spacing: 1px; }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .skill-card {
+    border: 1px solid rgba(255,0,0,0.3); padding: 20px;
+    position: relative; background: rgba(20,0,0,0.5);
+    transition: all 0.3s; cursor: none;
+    clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  }
+  .skill-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(255,0,0,0.05) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .skill-card:hover {
+    border-color: #ff0000;
+    box-shadow: 0 0 20px rgba(255,0,0,0.2), inset 0 0 20px rgba(255,0,0,0.05);
+    transform: translateY(-4px) scale(1.02);
+  }
+  .skill-card:hover::before { opacity: 1; }
+  .skill-card:active { transform: translateY(-2px) rotate(-1deg) scale(0.98); box-shadow: 0 0 40px rgba(255,0,0,0.6); }
+  .skill-icon { font-size: 28px; margin-bottom: 12px; display: block; filter: drop-shadow(0 0 8px rgba(255,0,0,0.6)); }
+  .skill-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; font-weight: 700; color: #fff;
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .skill-bar-wrap { height: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .skill-bar {
+    height: 100%; background: linear-gradient(90deg, #ff0000, #ff4444);
+    box-shadow: 0 0 8px #ff0000; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); width: 0;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .project-card {
+    border: 1px solid rgba(255,0,0,0.25); padding: 28px;
+    position: relative; background: rgba(15,0,0,0.6);
+    transition: all 0.3s; cursor: none; overflow: hidden;
+  }
+  .project-card::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+    background: linear-gradient(90deg, #ff0000, transparent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .project-card:hover::after { transform: scaleX(1); }
+  .project-card:hover {
+    border-color: rgba(255,0,0,0.6);
+    box-shadow: 0 0 30px rgba(255,0,0,0.15); transform: translateY(-6px);
+  }
+  .project-card:active { transform: translateY(-2px) rotate(1deg); border-color: #ff0000; box-shadow: 0 0 50px rgba(255,0,0,0.4); }
+  .project-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 48px; font-weight: 900; color: rgba(255,0,0,0.08);
+    position: absolute; top: 16px; right: 20px; line-height: 1;
+  }
+  .project-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px; color: #ff0000;
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; display: block;
+  }
+  .project-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px; line-height: 1.3;
+  }
+  .project-desc { font-size: 13px; color: #888; line-height: 1.6; }
+
+  /* CERTS */
+  .certs-list { display: flex; flex-direction: column; gap: 16px; }
+  .cert-item {
+    display: flex; align-items: center; gap: 20px;
+    padding: 20px 24px; border: 1px solid rgba(255,0,0,0.2);
+    background: rgba(10,0,0,0.4); transition: all 0.3s; cursor: none;
+    position: relative; overflow: hidden;
+  }
+  .cert-item::before {
+    content: ''; position: absolute; left: 0; top: 0;
+    width: 3px; height: 100%; background: #ff0000; box-shadow: 0 0 10px #ff0000;
+  }
+  .cert-item:hover {
+    border-color: rgba(255,0,0,0.5); background: rgba(255,0,0,0.05);
+    transform: translateX(6px); box-shadow: 0 0 20px rgba(255,0,0,0.1);
+  }
+  .cert-item:active { transform: translateX(12px) scale(0.98); box-shadow: 0 0 40px rgba(255,0,0,0.4); }
+  .cert-icon { font-size: 28px; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(255,0,0,0.5)); }
+  .cert-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; font-weight: 700; color: #fff; letter-spacing: 1px;
+  }
+  .cert-org { font-size: 12px; color: #666; margin-top: 4px; letter-spacing: 1px; }
+
+  /* CONTACT */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 40px;
+  }
+  .contact-card {
+    border: 1px solid rgba(255,0,0,0.25); padding: 24px; text-align: center;
+    background: rgba(10,0,0,0.4); transition: all 0.3s; cursor: none;
+    clip-path: polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+  }
+  .contact-card:hover {
+    border-color: #ff0000; background: rgba(255,0,0,0.08);
+    box-shadow: 0 0 25px rgba(255,0,0,0.2); transform: scale(1.04) rotate(-1deg);
+  }
+  .contact-card:active { transform: scale(0.96) rotate(2deg); box-shadow: 0 0 50px rgba(255,0,0,0.5); }
+  .contact-card-icon { font-size: 32px; display: block; margin-bottom: 12px; filter: drop-shadow(0 0 8px rgba(255,0,0,0.5)); }
+  .contact-card-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px; color: #ff0000; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .contact-card-val { font-size: 13px; color: #aaa; margin-top: 6px; }
+
+  footer {
+    text-align: center; padding: 40px 0;
+    border-top: 1px solid rgba(255,0,0,0.2);
+    font-family: 'Orbitron', monospace; font-size: 10px; color: #444; letter-spacing: 3px;
+  }
+  footer span { color: #ff0000; }
+
+  .hit-particle {
+    position: fixed; pointer-events: none; z-index: 9998;
+    width: 6px; height: 6px; background: #ff0000; border-radius: 50%;
+    animation: hitExplode 0.5s ease-out forwards;
+  }
+  @keyframes hitExplode {
+    0%   { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  @media (max-width: 700px) {
+    .about-grid { grid-template-columns: 1fr; }
+    #panda-warrior { width: 200px; height: 300px; right: -20px; }
+    nav { padding: 16px 20px; }
+    .nav-links { gap: 16px; }
+    .nav-links a { font-size: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div class="scan-line"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- ===== PANDA WARRIOR ===== -->
+<svg id="panda-warrior" viewBox="0 0 340 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="eyeGlow" cx="50%" cy="30%">
+      <stop offset="0%"   stop-color="#ff4444"/>
+      <stop offset="60%"  stop-color="#cc0000"/>
+      <stop offset="100%" stop-color="#880000"/>
+    </radialGradient>
+  </defs>
+  <!-- Shadow -->
+  <ellipse cx="170" cy="490" rx="80" ry="12" fill="rgba(255,0,0,0.15)"/>
+  <!-- Legs -->
+  <rect x="120" y="360" width="42" height="100" rx="12" fill="#1a1a1a"/>
+  <rect x="180" y="360" width="42" height="100" rx="12" fill="#1a1a1a"/>
+  <!-- Feet -->
+  <ellipse cx="141" cy="460" rx="26" ry="14" fill="#111"/>
+  <ellipse cx="201" cy="460" rx="26" ry="14" fill="#111"/>
+  <!-- Left foot claws -->
+  <line x1="120" y1="468" x2="115" y2="476" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <line x1="133" y1="471" x2="131" y2="479" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <line x1="146" y1="471" x2="148" y2="479" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <line x1="159" y1="468" x2="164" y2="476" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <!-- Right foot claws -->
+  <line x1="180" y1="468" x2="175" y2="476" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <line x1="193" y1="471" x2="191" y2="479" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <line x1="206" y1="471" x2="208" y2="479" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <line x1="219" y1="468" x2="224" y2="476" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+  <!-- Body -->
+  <ellipse cx="170" cy="310" rx="80" ry="90" fill="#f0f0f0"/>
+  <!-- Belt -->
+  <rect x="100" y="340" width="140" height="22" rx="4" fill="#cc0000"/>
+  <rect x="154" y="335" width="32" height="32" rx="4" fill="#ff0000"/>
+  <text x="170" y="356" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold" font-family="serif">卍</text>
+  <!-- Chest black patch -->
+  <ellipse cx="170" cy="290" rx="40" ry="32" fill="#1a1a1a"/>
+  <!-- Left arm — strike pose -->
+  <rect x="48" y="230" width="36" height="110" rx="14" fill="#1a1a1a" transform="rotate(-30 66 285)"/>
+  <ellipse cx="42" cy="215" rx="26" ry="20" fill="#1a1a1a" transform="rotate(-30 42 215)"/>
+  <line x1="20" y1="203" x2="10" y2="192" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="32" y1="196" x2="26" y2="182" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="45" y1="193" x2="43" y2="178" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="57" y1="197" x2="60" y2="183" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Right arm — guard pose -->
+  <rect x="256" y="260" width="36" height="100" rx="14" fill="#1a1a1a" transform="rotate(20 274 310)"/>
+  <ellipse cx="298" cy="264" rx="26" ry="20" fill="#1a1a1a" transform="rotate(20 298 264)"/>
+  <line x1="318" y1="250" x2="328" y2="240" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="308" y1="244" x2="314" y2="230" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="296" y1="243" x2="296" y2="228" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="284" y1="248" x2="278" y2="234" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Neck -->
+  <rect x="148" y="200" width="44" height="30" rx="6" fill="#f0f0f0"/>
+  <!-- Head -->
+  <ellipse cx="170" cy="160" rx="82" ry="78" fill="#f0f0f0"/>
+  <!-- Ears -->
+  <circle cx="96"  cy="98" r="32" fill="#1a1a1a"/>
+  <circle cx="244" cy="98" r="32" fill="#1a1a1a"/>
+  <circle cx="96"  cy="98" r="14" fill="#cc0000"/>
+  <circle cx="244" cy="98" r="14" fill="#cc0000"/>
+  <!-- Eye patches -->
+  <ellipse cx="134" cy="155" rx="28" ry="24" fill="#1a1a1a"/>
+  <ellipse cx="206" cy="155" rx="28" ry="24" fill="#1a1a1a"/>
+  <!-- Eye glow halos -->
+  <ellipse cx="134" cy="155" rx="18" ry="15" fill="rgba(255,0,0,0.3)">
+    <animate attributeName="rx" values="18;22;18" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="ry" values="15;18;15" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="fill" values="rgba(255,0,0,0.3);rgba(255,0,0,0.6);rgba(255,0,0,0.3)" dur="2s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="206" cy="155" rx="18" ry="15" fill="rgba(255,0,0,0.3)">
+    <animate attributeName="rx" values="18;22;18" dur="2s" begin="0.1s" repeatCount="indefinite"/>
+    <animate attributeName="ry" values="15;18;15" dur="2s" begin="0.1s" repeatCount="indefinite"/>
+    <animate attributeName="fill" values="rgba(255,0,0,0.3);rgba(255,0,0,0.6);rgba(255,0,0,0.3)" dur="2s" begin="0.1s" repeatCount="indefinite"/>
+  </ellipse>
+  <!-- Eyes -->
+  <ellipse cx="134" cy="155" rx="12" ry="11" fill="url(#eyeGlow)"/>
+  <ellipse cx="206" cy="155" rx="12" ry="11" fill="url(#eyeGlow)"/>
+  <!-- Pupils -->
+  <ellipse cx="134" cy="155" rx="3" ry="9" fill="#000"/>
+  <ellipse cx="206" cy="155" rx="3" ry="9" fill="#000"/>
+  <!-- Glints -->
+  <circle cx="128" cy="150" r="3" fill="rgba(255,200,200,0.8)"/>
+  <circle cx="200" cy="150" r="3" fill="rgba(255,200,200,0.8)"/>
+  <!-- Eye rays -->
+  <line x1="134" y1="140" x2="134" y2="130" stroke="#ff0000" stroke-width="2" opacity="0.6">
+    <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/>
+  </line>
+  <line x1="206" y1="140" x2="206" y2="130" stroke="#ff0000" stroke-width="2" opacity="0.6">
+    <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" begin="0.1s" repeatCount="indefinite"/>
+  </line>
+  <!-- Nose -->
+  <ellipse cx="170" cy="175" rx="12" ry="8" fill="#222"/>
+  <ellipse cx="165" cy="176" rx="3" ry="2" fill="#000"/>
+  <ellipse cx="175" cy="176" rx="3" ry="2" fill="#000"/>
+  <!-- Battle scars -->
+  <path d="M 108 140 L 126 152" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 214 152 L 232 140" stroke="#ff0000" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Brows -->
+  <path d="M 108 135 Q 120 125 140 132" stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M 200 132 Q 220 125 232 135" stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- Snarl -->
+  <path d="M 148 192 Q 155 200 170 198 Q 185 200 192 192" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <polygon points="157,196 152,210 162,196" fill="white"/>
+  <polygon points="183,196 188,210 178,196" fill="white"/>
+  <!-- Headband -->
+  <path d="M 92 128 Q 170 108 248 128" stroke="#cc0000" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <circle cx="248" cy="130" r="10" fill="#ff0000"/>
+  <path d="M 250 135 Q 270 150 266 175" stroke="#cc0000" stroke-width="5" fill="none"/>
+  <path d="M 252 136 Q 275 160 280 188" stroke="#cc0000" stroke-width="3" fill="none"/>
+  <text x="170" y="126" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold" font-family="serif">力</text>
+  <!-- Aura -->
+  <ellipse cx="170" cy="300" rx="90" ry="100" fill="none" stroke="rgba(255,0,0,0.15)" stroke-width="2">
+    <animate attributeName="rx" values="90;95;90" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="ry" values="100;105;100" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.15;0.3;0.15" dur="3s" repeatCount="indefinite"/>
+  </ellipse>
+</svg>
+
+<!-- ===== NAVIGATION ===== -->
+<nav>
+  <div class="nav-logo">N<span>.</span>NAIR</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero" id="home">
+    <p class="hero-tag">[ Cyber Warrior · Class 2024 ]</p>
+    <h1 class="hero-name">NAVANEETH</h1>
+    <p class="hero-title">Cybersecurity Specialist &amp; Ethical Hacker</p>
+    <p class="hero-desc">
+      A relentless guardian of digital realms. BSc Computer Science graduate specializing in cybersecurity — hunting vulnerabilities before they hunt you.
+    </p>
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-num" data-count="15">0+</span>
+        <span class="stat-label">Projects</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-count="8">0+</span>
+        <span class="stat-label">Certs</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-count="200">0+</span>
+        <span class="stat-label">CTF Points</span>
+      </div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">View Projects</button>
+      <button class="btn-ghost"   onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Contact Me</button>
+    </div>
+    <div class="scroll-hint">SCROLL DOWN</div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <p class="section-label">01 — About</p>
+    <h2 class="section-title">The Warrior<br>Behind The Screen</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I am <span class="highlight">Navaneeth</span>, a cybersecurity specialist forged in the crucible of Kerala, India. Like a kung fu master who has trained for years before entering battle, I have honed my skills in the art of digital warfare.</p>
+        <p>My <span class="highlight">BSc in Computer Science</span> laid the foundation — but it is the relentless pursuit of security knowledge that defines me. I hunt vulnerabilities with the precision of a warrior, neutralizing threats before they strike.</p>
+        <p>My philosophy: <span class="highlight">attack is the best form of defense</span>. Understanding how systems are broken is the only true path to making them unbreakable.</p>
+      </div>
+      <div>
+        <div class="edu-card">
+          <p class="edu-year">2021 — 2024</p>
+          <p class="edu-degree">BSc Computer Science</p>
+          <p class="edu-school">Kerala, India · Graduated with Distinction</p>
+        </div>
+        <div class="edu-card">
+          <p class="edu-year">2024 — PRESENT</p>
+          <p class="edu-degree">Cybersecurity Specialization</p>
+          <p class="edu-school">Ethical Hacking · Penetration Testing · OSINT</p>
+        </div>
+        <div class="edu-card" style="border-color: rgba(255,0,0,0.5);">
+          <p class="edu-year">CURRENTLY</p>
+          <p class="edu-degree">Pursuing Advanced Certifications</p>
+          <p class="edu-school">CEH · CompTIA Security+ · OSCP Path</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <p class="section-label">02 — Arsenal</p>
+    <h2 class="section-title">Weapons of<br>Digital War</h2>
+    <div class="skills-grid">
+      <div class="skill-card"><span class="skill-icon">🔴</span><p class="skill-name">Penetration Testing</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="88"></div></div></div>
+      <div class="skill-card"><span class="skill-icon">⚫</span><p class="skill-name">Network Security</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="82"></div></div></div>
+      <div class="skill-card"><span class="skill-icon">🔴</span><p class="skill-name">Malware Analysis</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="75"></div></div></div>
+      <div class="skill-card"><span class="skill-icon">⚫</span><p class="skill-name">Python / Scripting</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="85"></div></div></div>
+      <div class="skill-card"><span class="skill-icon">🔴</span><p class="skill-name">OSINT</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="79"></div></div></div>
+      <div class="skill-card"><span class="skill-icon">⚫</span><p class="skill-name">Cryptography</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="72"></div></div></div>
+      <div class="skill-card"><span class="skill-icon">🔴</span><p class="skill-name">Web App Security</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="81"></div></div></div>
+      <div class="skill-card"><span class="skill-icon">⚫</span><p class="skill-name">Digital Forensics</p><div class="skill-bar-wrap"><div class="skill-bar" data-width="68"></div></div></div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <p class="section-label">03 — Operations</p>
+    <h2 class="section-title">Classified<br>Operations</h2>
+    <div class="projects-grid">
+      <div class="project-card">
+        <span class="project-num">01</span>
+        <span class="project-tag">Network · Python</span>
+        <p class="project-title">PHANTOM SCANNER</p>
+        <p class="project-desc">Advanced port scanner with stealth SYN scanning, OS fingerprinting, and service detection. Zero detection footprint.</p>
+      </div>
+      <div class="project-card">
+        <span class="project-num">02</span>
+        <span class="project-tag">Web · OWASP</span>
+        <p class="project-title">SQL INJECTION ANALYZER</p>
+        <p class="project-desc">Automated vulnerability detection targeting SQL injection attack vectors across web applications with payload generation.</p>
+      </div>
+      <div class="project-card">
+        <span class="project-num">03</span>
+        <span class="project-tag">Forensics · Analysis</span>
+        <p class="project-title">DIGITAL EVIDENCE VAULT</p>
+        <p class="project-desc">Forensic data acquisition and analysis platform preserving chain of custody while extracting artifacts from volatile memory.</p>
+      </div>
+      <div class="project-card">
+        <span class="project-num">04</span>
+        <span class="project-tag">OSINT · Recon</span>
+        <p class="project-title">SHADOW RECON</p>
+        <p class="project-desc">Automated OSINT framework for target profiling using public data sources — passive intelligence gathering at scale.</p>
+      </div>
+      <div class="project-card">
+        <span class="project-num">05</span>
+        <span class="project-tag">Crypto · Security</span>
+        <p class="project-title">CIPHER SHIELD</p>
+        <p class="project-desc">End-to-end encrypted communication tool implementing AES-256 and RSA hybrid encryption with perfect forward secrecy.</p>
+      </div>
+      <div class="project-card">
+        <span class="project-num">06</span>
+        <span class="project-tag">CTF · Challenges</span>
+        <p class="project-title">CTF WRITEUPS</p>
+        <p class="project-desc">Documented solutions to 50+ Capture The Flag challenges across HackTheBox, TryHackMe, and national competitions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section>
+    <p class="section-label">04 — Credentials</p>
+    <h2 class="section-title">Battle<br>Credentials</h2>
+    <div class="certs-list">
+      <div class="cert-item"><span class="cert-icon">🏴</span><div><p class="cert-name">Certified Ethical Hacker (CEH) — In Progress</p><p class="cert-org">EC-Council · 2025</p></div></div>
+      <div class="cert-item"><span class="cert-icon">🔒</span><div><p class="cert-name">CompTIA Security+ — In Progress</p><p class="cert-org">CompTIA · 2025</p></div></div>
+      <div class="cert-item"><span class="cert-icon">⚡</span><div><p class="cert-name">Google Cybersecurity Certificate</p><p class="cert-org">Google / Coursera · 2024</p></div></div>
+      <div class="cert-item"><span class="cert-icon">🎯</span><div><p class="cert-name">TryHackMe — Top 10% Hacker</p><p class="cert-org">TryHackMe Platform · 2024</p></div></div>
+      <div class="cert-item"><span class="cert-icon">🐍</span><div><p class="cert-name">Python for Cybersecurity</p><p class="cert-org">Infosec Institute · 2024</p></div></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <p class="section-label">05 — Intel</p>
+    <h2 class="section-title">Establish<br>Contact</h2>
+    <div class="contact-grid">
+      <div class="contact-card"><span class="contact-card-icon">📡</span><p class="contact-card-label">Email</p><p class="contact-card-val">navaneeth@cyber.dev</p></div>
+      <div class="contact-card"><span class="contact-card-icon">🔗</span><p class="contact-card-label">LinkedIn</p><p class="contact-card-val">linkedin.com/in/navaneeth</p></div>
+      <div class="contact-card"><span class="contact-card-icon">💻</span><p class="contact-card-label">GitHub</p><p class="contact-card-val">github.com/navaneeth</p></div>
+      <div class="contact-card"><span class="contact-card-icon">🎯</span><p class="contact-card-label">TryHackMe</p><p class="contact-card-val">tryhackme.com/p/navaneeth</p></div>
+    </div>
+    <p style="font-family:'Orbitron',monospace;font-size:11px;color:#555;letter-spacing:2px;text-align:center;margin-top:32px;">
+      // Available for: <span style="color:#ff0000">Security Internships · Freelance Pentests · CTF Teams</span> //
+    </p>
+  </section>
+
+  <footer>
+    <p>© 2025 <span>Navaneeth</span> · Cybersecurity Specialist · Kerala, India</p>
+    <p style="margin-top:8px;font-size:9px;color:#333;">// Built with code, caffeine &amp; controlled aggression //</p>
+  </footer>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const dot    = document.getElementById('cursor-dot');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+    dot.style.left    = e.clientX + 'px';
+    dot.style.top     = e.clientY + 'px';
+  });
+
+  // Click explosion particles
+  document.addEventListener('click', e => {
+    for (let i = 0; i < 8; i++) {
+      const p = document.createElement('div');
+      p.className = 'hit-particle';
+      const angle = (i / 8) * Math.PI * 2;
+      const dist  = 30 + Math.random() * 40;
+      p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--dx:${Math.cos(angle)*dist}px;--dy:${Math.sin(angle)*dist}px;`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 500);
+    }
+  });
+
+  // Matrix rain canvas
+  const canvas = document.getElementById('bg-canvas');
+  const ctx    = canvas.getContext('2d');
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const chars = 'ア0イ1ウ2エ3オ4カ5キ6クケコ7サシスセソタ8チ9ツテトナニヌネノハ∑∆Ω§¶'.split('');
+  let drops = [];
+  function initDrops() {
+    drops = Array.from({ length: Math.floor(canvas.width / 20) }, () => Math.random() * -100);
+  }
+  initDrops();
+  window.addEventListener('resize', initDrops);
+
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(10,0,0,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drops.forEach((y, i) => {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      const px   = y * 20;
+      const intensity = Math.max(0, 1 - (px / canvas.height));
+      ctx.fillStyle = Math.random() > 0.98
+        ? '#ffffff'
+        : `rgba(${180 + Math.floor(intensity * 75)},${Math.floor(intensity * 10)},${Math.floor(intensity * 10)},${0.3 + intensity * 0.5})`;
+      ctx.font = '14px monospace';
+      ctx.fillText(char, i * 20, px);
+      if (px > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 0.5;
+    });
+    // Grid overlay
+    ctx.strokeStyle = 'rgba(255,0,0,0.03)';
+    ctx.lineWidth   = 0.5;
+    for (let x = 0; x < canvas.width;  x += 60) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+    for (let y = 0; y < canvas.height; y += 60) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
+  }
+  setInterval(drawMatrix, 1000 / 30);
+
+  // Skill bar animation on scroll
+  const skillBars = document.querySelectorAll('.skill-bar');
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.style.width = e.target.dataset.width + '%'; });
+  }, { threshold: 0.3 });
+  skillBars.forEach(b => barObserver.observe(b));
+
+  // Counter animation
+  function animateCounter(el, target) {
+    let current  = 0;
+    const step   = target / 60;
+    const ticker = setInterval(() => {
+      current += step;
+      if (current >= target) { el.textContent = target + '+'; clearInterval(ticker); }
+      else el.textContent = Math.floor(current) + '+';
+    }, 20);
+  }
+  const counters  = document.querySelectorAll('.stat-num[data-count]');
+  const cObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounter(e.target, parseInt(e.target.dataset.count));
+        cObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cObserver.observe(c));
+
+  // Cursor scale on hover
+  document.querySelectorAll('.btn-primary,.btn-ghost,.skill-card,.project-card,.cert-item,.contact-card,.nav-links a').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.transform = 'translate(-50%,-50%) scale(1.8)');
+    el.addEventListener('mouseleave', () => cursor.style.transform = 'translate(-50%,-50%) scale(1)');
+  });
+</script>
+</body>
+</html>
